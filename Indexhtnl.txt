@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>No Cap Eats - Premium Cloud Menu with QR Code Generator</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root {
+--primary: #0891b2;
+--primary-dark: #0e7490;
+--primary-light: #e0f2fe;
+--accent: #06b6d4;
+--admin-color: #7c3aed;
+--admin-light: #f3e8ff;
+--success: #10b981;
+--error: #ef4444;
+--bg-gradient: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+--card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+• {
+-webkit-tap-highlight-color: transparent;
+user-select: none;
+}
+
+input, textarea, select {
+user-select: text;
+}
+
+/* Custom Scrollbar styling for smooth app feel */
+::-webkit-scrollbar {
+width: 5px;
+height: 5px;
+}
+::-webkit-scrollbar-track {
+background: transparent;
+}
+::-webkit-scrollbar-thumb {
+background: #cbd5e1;
+border-radius: 10px;
+}
+</style>
+</head>
+<body class="bg-slate-900 font-sans antialiased min-h-screen flex items-center justify-center p-0 sm:p-4 md:p-8" style="background: var(--bg-gradient);">
+
+<div class="relative w-full max-w-md h-screen sm:h-[840px] bg-white sm:rounded-[40px] shadow-2xl overflow-hidden border-0 sm:border-[12px] border-slate-950 flex flex-col">
+
+<div class="hidden sm:flex absolute top-0 left-1/2 transform -translate-x-1/2 h-6 w-40 bg-slate-950 rounded-b-2xl z-50 items-center justify-center">
+<div class="w-12 h-1.5 bg-slate-800 rounded-full mb-1"></div>
+</div>
+
+<header class="bg-slate-900 text-white pt-6 pb-3 px-4 shadow-md flex items-center justify-between z-10 shrink-0">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-cyan-500 flex items-center justify-center text-lg font-black">N</div>
+<div>
+<h1 id="app-header-title" class="text-base font-black tracking-wide bg-gradient-to-r from-cyan-400 to-teal-300 bg-clip-text text-transparent">No Cap Eats</h1>
+<p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Premium Dine-In Engine</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button onclick="openModal('admin-gate-modal')" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-all">
+<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+</svg>
+</button>
+<span class="flex h-2 w-2 relative">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+</div>
+</header>
+
+<div id="global-toast" class="absolute top-16 left-4 right-4 bg-slate-900/95 text-white py-2.5 px-4 rounded-xl text-xs font-semibold shadow-lg border border-slate-800 flex items-center gap-2 transition-all duration-300 transform -translate-y-20 opacity-0 z-50 backdrop-blur-sm">
+<span id="toast-icon">✨</span>
+<p id="toast-message" class="flex-1"></p>
+</div>
+
+<main class="flex-1 overflow-y-auto bg-slate-50 relative pb-20">
+
+<div id="view-cats" class="p-4 space-y-4 animate-fade-in">
+<div class="bg-gradient-to-br from-slate-900 to-cyan-950 p-4 rounded-2xl text-white shadow-md relative overflow-hidden">
+<div class="absolute right-0 bottom-0 text-7xl opacity-10 pointer-events-none font-black">NC</div>
+<p class="text-cyan-400 text-[10px] font-extrabold tracking-wider uppercase">Welcome to Next-Gen Dining</p>
+<h2 class="text-xl font-black mt-0.5 leading-tight">Zero Wait Time.<br>Pure Flavor. 🥟</h2>
+<p class="text-slate-300 text-xs mt-1 font-medium">Select your favorites, punch your details, and grab order states live.</p>
+</div>
+
+<div class="space-y-2">
+<h3 class="text-xs font-black text-slate-400 tracking-wider uppercase">Menu Categories</h3>
+<div class="grid grid-cols-2 gap-3">
+
+<div onclick="filterMenuByCategory('Momos')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all relative overflow-hidden group">
+<div class="w-12 h-12 rounded-2xl bg-cyan-50 flex items-center justify-center text-2xl mb-2">🥟</div>
+<span class="text-sm font-black text-slate-800">Momos</span>
+<span class="text-[10px] text-slate-400 font-bold mt-0.5">Premium Bites</span>
+</div>
+
+<div onclick="filterMenuByCategory('Drinks')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all relative overflow-hidden group">
+<div class="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-2xl mb-2">🍹</div>
+<span class="text-sm font-black text-slate-800">Drinks</span>
+<span class="text-[10px] text-slate-400 font-bold mt-0.5">Ice Cold Brews</span>
+</div>
+
+<div onclick="filterMenuByCategory('Sides')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all relative overflow-hidden group">
+<div class="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-2xl mb-2">🍟</div>
+<span class="text-sm font-black text-slate-800">Sides</span>
+<span class="text-[10px] text-slate-400 font-bold mt-0.5">Crispy Addons</span>
+</div>
+
+<div onclick="filterMenuByCategory('Desserts')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all relative overflow-hidden group">
+<div class="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-2xl mb-2">🍨</div>
+<span class="text-sm font-black text-slate-800">Desserts</span>
+<span class="text-[10px] text-slate-400 font-bold mt-0.5">Sweet Treats</span>
+</div>
+
+</div>
+</div>
+</div>
+
+<div id="view-items" class="hidden p-4 space-y-4 animate-fade-in">
+<div class="flex items-center gap-2">
+<button onclick="showSubView('cats')" class="bg-white p-2 rounded-xl shadow-sm text-slate-700 active:scale-90 transition-all border border-slate-100">
+<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+</svg>
+</button>
+<div>
+<h2 id="current-category-title" class="text-base font-black text-slate-900">Category Selection</h2>
+<p class="text-[10px] text-slate-400 font-bold tracking-wider uppercase">Handcrafted Menu Items</p>
+</div>
+</div>
+
+<div id="menu-items-feed-hook" class="space-y-3"></div>
+</div>
+
+<div id="view-tracking" class="hidden p-4 space-y-4 animate-fade-in">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-base font-black text-slate-900">Live Order Status</h2>
+<p class="text-[10px] text-slate-400 font-bold tracking-wider uppercase">Realtime Kitchen Tracking</p>
+</div>
+<button onclick="goBackToMenuFromTracking()" class="text-xs bg-cyan-50 text-cyan-700 px-3 py-1.5 rounded-xl font-bold hover:bg-cyan-100 transition-all">
+Menu View
+</button>
+</div>
+
+<div id="live-tracking-panel-hook" class="space-y-4"></div>
+</div>
+
+<div id="view-admin" class="hidden p-4 space-y-4 animate-fade-in">
+<div class="bg-gradient-to-r from-purple-800 to-indigo-900 text-white p-4 rounded-2xl shadow-md flex justify-between items-center">
+<div>
+<h2 class="text-lg font-black tracking-wide">Admin Core Panel</h2>
+<p class="text-[10px] text-purple-200 font-medium">Realtime Kitchen & Terminal Systems</p>
+</div>
+<button onclick="terminateAdminContextSession()" class="bg-white/20 text-white p-2 rounded-xl text-xs font-bold hover:bg-white/30 transition-all">
+Sign Out
+</button>
+</div>
+
+<div class="bg-slate-200/60 p-1 rounded-xl flex gap-1 text-xs font-black text-slate-600">
+<button id="admin-tab-btn-orders" onclick="switchAdminTab('orders')" class="flex-1 py-2 rounded-lg text-center transition-all bg-white text-purple-700 shadow-sm">Live Orders</button>
+<button id="admin-tab-btn-pricing" onclick="switchAdminTab('pricing')" class="flex-1 py-2 rounded-lg text-center transition-all">Manage Menu</button>
+<button id="admin-tab-btn-tables" onclick="switchAdminTab('tables')" class="flex-1 py-2 rounded-lg text-center transition-all">QR Terminals</button>
+</div>
+
+<div id="admin-subview-orders" class="space-y-3">
+<div class="flex items-center justify-between">
+<h3 class="text-xs font-black text-slate-400 tracking-wider uppercase">Active Live Kitchen Queue</h3>
+<span id="admin-queue-count-badge" class="bg-purple-100 text-purple-800 font-bold text-[10px] px-2 py-0.5 rounded-full">0 Orders</span>
+</div>
+<div id="admin-orders-live-hook" class="space-y-3"></div>
+</div>
+
+<div id="admin-subview-pricing" class="hidden space-y-4">
+<div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 space-y-3">
+<h4 class="text-xs font-black text-purple-900 uppercase tracking-wider">➕ Add New Item to Live Menu</h4>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Item Name</label>
+<input id="admin-add-name" type="text" placeholder="e.g. Cheese Momo" class="w-full border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+<div>
+<label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Price (₹)</label>
+<input id="admin-add-price" type="number" placeholder="150" class="w-full border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+</div>
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Category</label>
+<select id="admin-add-category" class="w-full border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600 bg-white">
+<option value="Momos">Momos</option>
+<option value="Drinks">Drinks</option>
+<option value="Sides">Sides</option>
+<option value="Desserts">Desserts</option>
+</select>
+</div>
+<div>
+<label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Icon Emoji</label>
+<input id="admin-add-icon" type="text" placeholder="🥟 ya 🍹" class="w-full border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-semibold text-center focus:outline-none focus:border-purple-600">
+</div>
+</div>
+<div>
+<label class="block text-[9px] font-black text-slate-500 uppercase tracking-wider mb-0.5">Short Description</label>
+<input id="admin-add-desc" type="text" placeholder="Describe the taste/ingredients..." class="w-full border border-slate-200 px-2 py-1.5 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+<button onclick="executeAdminAddNewItem()" class="w-full bg-purple-600 text-white font-bold text-xs py-2 rounded-xl shadow-md hover:bg-purple-700 transition-all">
+Publish Item Live
+</button>
+</div>
+
+<h3 class="text-xs font-black text-slate-400 tracking-wider uppercase">Active Menu Cost & Stock List</h3>
+<div id="admin-pricing-editor-hook" class="space-y-3"></div>
+</div>
+
+<div id="admin-subview-tables" class="hidden space-y-4">
+<div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+<h3 class="text-xs font-black text-slate-800 tracking-wider uppercase">Generate Dine-In Terminal QR</h3>
+<div>
+<label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">Target Table Number</label>
+<input id="admin-qr-table-input" type="number" placeholder="Enter Table Num (e.g. 5)" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+<div>
+<label class="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">Target Direct Endpoint Host Domain URL (Optional)</label>
+<input id="admin-qr-host-input" type="text" placeholder="https://username.github.io/nocapeats/" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+<button onclick="executeGenerateDynamicTableQr()" class="w-full bg-purple-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-md hover:bg-purple-700 active:scale-[0.99] transition-all">
+Generate & Render QR Code Matrix
+</button>
+</div>
+
+<div id="admin-qr-result-box" class="hidden bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center space-y-3">
+<h4 class="text-xs font-black text-slate-800 uppercase tracking-wider">Dynamic Terminal Matrix Output</h4>
+<div id="admin-qr-render-canvas-hook" class="p-3 bg-slate-50 rounded-2xl border border-slate-100"></div>
+<p id="qr-label-display" class="text-xs font-black text-purple-700 bg-purple-50 px-3 py-1 rounded-full"></p>
+<p class="text-[10px] text-slate-400 font-medium">Right click or tap and hold matrix to save image asset for printing physical tabletop stands.</p>
+</div>
+</div>
+
+</div>
+</main>
+
+<div id="ai-bubble" onclick="toggleAIChat()" class="fixed bottom-24 right-6 bg-cyan-600 text-white p-4 rounded-full shadow-lg z-50 cursor-pointer hover:bg-cyan-700 transition-all flex items-center justify-center animate-bounce">
+<span class="text-2xl">🤖</span>
+</div>
+
+<div id="ai-chat-window" class="fixed bottom-24 right-6 w-80 h-96 bg-white rounded-2xl shadow-2xl z-50 flex flex-col hidden border border-slate-100 overflow-hidden">
+<div class="bg-slate-900 p-3 text-white flex justify-between items-center font-bold">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 bg-cyan-500 rounded-full flex items-center justify-center text-xs">AI</div>
+<div>
+<p class="text-sm font-bold">No Cap AI Chef</p>
+<p class="text-[10px] text-cyan-400 font-normal">Active & Cooking</p>
+</div>
+</div>
+<button onclick="toggleAIChat()" class="text-slate-400 hover:text-white text-xl font-bold">×</button>
+</div>
+
+<div id="ai-messages" class="flex-1 p-3 overflow-y-auto space-y-2 bg-slate-50 text-xs">
+<div class="bg-slate-200 text-slate-800 p-2 rounded-lg max-w-[85%] rounded-tl-none">
+Yo! Welcome to No Cap Eats! 🍔 I can recommend food, drop standard food jokes, or play a quick Food Trivia mini-game. What are you craving?
+</div>
+</div>
+
+<div class="p-2 bg-slate-100 flex gap-1 overflow-x-auto text-[10px] whitespace-nowrap shrink-0 border-t">
+<button onclick="sendQuickAction('recommend')" class="bg-white border border-cyan-500 text-cyan-600 px-2 py-1 rounded-full hover:bg-cyan-50 font-bold shadow-sm">Recommend Food 🍕</button>
+<button onclick="sendQuickAction('game')" class="bg-white border border-purple-500 text-purple-600 px-2 py-1 rounded-full hover:bg-purple-50 font-bold shadow-sm">Play Trivia 🎮</button>
+<button onclick="sendQuickAction('joke')" class="bg-white border border-amber-500 text-amber-600 px-2 py-1 rounded-full hover:bg-amber-50 font-bold shadow-sm">Tell Joke 🤣</button>
+</div>
+
+<div class="p-2 border-t flex gap-1 bg-white shrink-0">
+<input id="ai-input" type="text" placeholder="Ask me something..." class="flex-1 border rounded-lg px-2 py-1 text-xs focus:outline-none focus:border-cyan-500" onkeypress="if(event.key === 'Enter') handleUserMessage()">
+<button onclick="handleUserMessage()" class="bg-cyan-600 text-white px-3 py-1 rounded-lg text-xs font-bold shadow-sm hover:bg-cyan-700">Send</button>
+</div>
+</div>
+
+<footer id="app-global-footer-navigation" class="absolute bottom-0 left-0 right-0 h-16 bg-white border-t border-slate-200 flex items-center justify-around px-2 z-10 shadow-lg shrink-0">
+<button id="footer-nav-btn-menu" onclick="showSubView('cats')" class="flex flex-col items-center justify-center flex-1 h-full text-cyan-600 transition-all">
+<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+</svg>
+<span class="text-[10px] font-black tracking-wide mt-0.5">Menu</span>
+</button>
+
+<button id="footer-nav-btn-cart" onclick="openModal('cart-drawer-modal')" class="flex flex-col items-center justify-center flex-1 h-full text-slate-400 transition-all relative">
+<div id="cart-count-badge" class="absolute top-2 right-6 bg-rose-500 text-white font-black text-[9px] w-4 h-4 rounded-full flex items-center justify-center scale-0 transition-all">0</div>
+<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+</svg>
+<span class="text-[10px] font-bold tracking-wide mt-0.5">Cart Basket</span>
+</button>
+
+<button id="footer-nav-btn-track" onclick="showSubView('tracking')" class="flex flex-col items-center justify-center flex-1 h-full text-slate-400 transition-all">
+<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+</svg>
+<span class="text-[10px] font-bold tracking-wide mt-0.5">Track Live</span>
+</button>
+</footer>
+
+</div>
+
+<div id="admin-gate-modal" class="fixed inset-0 bg-slate-950/80 items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
+<div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl border border-slate-100 space-y-4 animate-scale-up">
+<div class="text-center space-y-1">
+<div class="w-10 h-10 bg-purple-100 text-purple-700 rounded-2xl flex items-center justify-center mx-auto text-xl mb-1">🔐</div>
+<h3 class="text-base font-black text-slate-900">Terminal Authentication</h3>
+<p class="text-[10px] text-slate-400 font-medium">Authorized Personnel Access Interface Only</p>
+</div>
+
+<div class="space-y-2">
+<div>
+<label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Terminal Admin Phone</label>
+<input id="admin-auth-phone" type="tel" placeholder="Enter Phone ID" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-purple-600">
+</div>
+<div>
+<label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Secure Passkey Pin</label>
+<input id="admin-auth-passkey" type="password" placeholder="••••" maxlength="4" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold text-center tracking-widest focus:outline-none focus:border-purple-600">
+</div>
+</div>
+
+<div class="flex gap-2 pt-1">
+<button onclick="closeModal('admin-gate-modal')" class="flex-1 bg-slate-100 text-slate-600 font-bold text-xs py-2 rounded-xl hover:bg-slate-200 transition-all">Cancel</button>
+<button onclick="executeTerminalAdminAuthentication()" class="flex-1 bg-purple-600 text-white font-bold text-xs py-2 rounded-xl shadow-md hover:bg-purple-700 transition-all">Authenticate</button>
+</div>
+</div>
+</div>
+
+<div id="cart-drawer-modal" class="fixed inset-0 bg-slate-950/60 z-50 hidden items-end justify-center backdrop-blur-xs">
+<div class="bg-white w-full max-w-md rounded-t-[32px] shadow-2xl flex flex-col max-h-[85vh] animate-slide-up">
+
+<div class="p-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<span class="text-xl">🛍️</span>
+<div>
+<h3 class="text-sm font-black text-slate-900">Your Basket Selections</h3>
+<p id="cart-drawer-table-indicator" class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Dine-In Checkout System</p>
+</div>
+</div>
+<button onclick="closeModal('cart-drawer-modal')" class="text-slate-400 hover:text-slate-600 p-1 font-bold text-lg">×</button>
+</div>
+
+<div id="cart-basket-items-hook" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50"></div>
+
+<div class="p-4 bg-white border-t border-slate-100 space-y-3 shrink-0 shadow-xl">
+<div class="space-y-2">
+<div class="flex justify-between items-center text-xs text-slate-500 font-semibold">
+<span>Basket Subtotal Cost</span>
+<span id="cart-subtotal-price-display">₹0.00</span>
+</div>
+<div class="flex justify-between items-center text-xs text-slate-500 font-semibold">
+<span>CGST / SGST Tax Addon (5%)</span>
+<span id="cart-tax-price-display">₹0.00</span>
+</div>
+<hr class="border-dashed border-slate-200">
+<div class="flex justify-between items-center text-sm font-black text-slate-900">
+<span>Total Gross Amount Due</span>
+<span id="cart-total-price-display" class="text-cyan-600 text-base">₹0.00</span>
+</div>
+</div>
+
+<div class="space-y-2 pt-1">
+<div class="grid grid-cols-2 gap-2">
+<div>
+<label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Customer Callname</label>
+<input id="checkout-customer-name" type="text" placeholder="Your Name" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold focus:outline-none focus:border-cyan-600">
+</div>
+<div>
+<label class="block text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Table Verification Identification</label>
+<input id="checkout-table-number" type="number" placeholder="Table #" class="w-full border border-slate-200 px-3 py-2 rounded-xl text-xs font-semibold text-center focus:outline-none focus:border-cyan-600">
+</div>
+</div>
+<button onclick="executeDispatchCustomerDineInOrder()" class="w-full bg-cyan-600 text-white font-black text-xs py-3 rounded-xl shadow-md hover:bg-cyan-700 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+<span>Confirm and Dispatch Order to Kitchen</span>
+<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+</svg>
+</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc, deleteDoc, collection, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAs79d8D8-dummy-config-key-no-cap-eats",
+authDomain: "nocapeats.firebaseapp.com",
+projectId: "nocapeats",
+storageBucket: "nocapeats.appspot.com",
+messagingSenderId: "1234567890",
+appId: "1:1234567890:web:dummyappid123"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// DYNAMIC DATABASE LOCAL MEMORY STATE
+window.MenuPricingDatabaseModel = {};
+window.ActiveCustomerBasketModel = {};
+window.currentTableNumber = "";
+window.activeTrackingUnsubscribe = null;
+window.adminLiveOrdersUnsubscribe = null;
+window.menuSnapshotUnsubscribe = null;
+
+window.showToast = function(msg, mode = "success") {
+const panel = document.getElementById("global-toast");
+const msgText = document.getElementById("toast-message");
+const iconContainer = document.getElementById("toast-icon");
+
+if (!panel || !msgText || !iconContainer) return;
+
+iconContainer.innerText = mode === "success" ? "✨" : mode === "error" ? "❌" : "🔑";
+msgText.innerText = msg;
+
+panel.classList.remove("-translate-y-20", "opacity-0");
+panel.classList.add("translate-y-0", "opacity-100");
+
+setTimeout(() => {
+panel.classList.remove("translate-y-0", "opacity-100");
+panel.classList.add("-translate-y-20", "opacity-0");
+}, 3200);
+};
+
+window.safeSetLocalStorage = function(key, val) {
+try { localStorage.setItem(key, val); } catch(e) {}
+};
+window.safeGetLocalStorage = function(key) {
+try { return localStorage.getItem(key); } catch(e) { return null; }
+};
+
+// REALTIME LIVE MENU STREAM SYNC FROM FIREBASE FIRESTORE
+function startRealtimeMenuDatabaseSync() {
+if (window.menuSnapshotUnsubscribe) window.menuSnapshotUnsubscribe();
+
+window.menuSnapshotUnsubscribe = onSnapshot(collection(db, "menu_items"), (snapshot) => {
+window.MenuPricingDatabaseModel = {};
+
+// If completely empty initialization, seed standard default configuration map nodes
+if (snapshot.empty) {
+const defaultSeed = {
+"M1": { id: "M1", name: "Classic Steamed Momos", category: "Momos", price: 120, icon: "🥟", desc: "Traditional juicy vegetable fillings." },
+"M2": { id: "M2", name: "Schezwan Gravy Momos", category: "Momos", price: 160, icon: "🔥", desc: "Momos tossed in rich garlic schezwan reductions." },
+"D1": { id: "D1", name: "Mint Virgin Mojito", category: "Drinks", price: 90, icon: "🍹", desc: "Crushed spearmint sprigs and raw lime." }
+};
+Object.keys(defaultSeed).forEach(async (key) => {
+await setDoc(doc(db, "menu_items", key), defaultSeed[key]);
+});
+return;
+}
+
+snapshot.forEach((doc) => {
+const itemData = doc.data();
+window.MenuPricingDatabaseModel[itemData.id] = itemData;
+});
+
+// If admin editor panel context view active, perform real-time hot refresh updates
+const adminView = document.getElementById("view-admin");
+if (adminView && !adminView.classList.contains("hidden")) {
+renderAdminPricingEngineControlsMatrix();
+}
+});
+}
+
+startRealtimeMenuDatabaseSync();
+
+window.showSubView = function(viewId) {
+const views = ["view-cats", "view-items", "view-tracking", "view-admin"];
+views.forEach(id => {
+const el = document.getElementById(id);
+if (el) el.classList.add("hidden");
+});
+
+const targetEl = document.getElementById("view-" + viewId);
+if (targetEl) targetEl.classList.remove("hidden");
+
+["footer-nav-btn-menu", "footer-nav-btn-cart", "footer-nav-btn-track"].forEach(btnId => {
+const btn = document.getElementById(btnId);
+if (btn) {
+btn.classList.remove("text-cyan-600");
+btn.classList.add("text-slate-400");
+}
+});
+
+const navBtns = { "cats": "footer-nav-btn-menu", "tracking": "footer-nav-btn-track" };
+if (navBtns[viewId]) {
+const activeBtn = document.getElementById(navBtns[viewId]);
+if (activeBtn) {
+activeBtn.classList.remove("text-slate-400");
+activeBtn.classList.add("text-cyan-600");
+}
+}
+};
+
+window.openModal = function(modalId) {
+const el = document.getElementById(modalId);
+if (el) {
+el.style.display = "flex";
+if (modalId === "cart-drawer-modal") {
+renderInteractiveCartDrawerDomTree();
+const inputTable = document.getElementById("checkout-table-number");
+if (inputTable && window.currentTableNumber) {
+inputTable.value = window.currentTableNumber;
+}
+}
+}
+};
+
+window.closeModal = function(modalId) {
+const el = document.getElementById(modalId);
+if (el) el.style.display = "none";
+};
+
+window.filterMenuByCategory = function(categoryName) {
+const feedContainer = document.getElementById("menu-items-feed-hook");
+const titleEl = document.getElementById("current-category-title");
+if (!feedContainer || !titleEl) return;
+
+titleEl.innerText = categoryName + " Selection";
+feedContainer.innerHTML = "";
+
+let matchingItemsFound = false;
+
+Object.keys(window.MenuPricingDatabaseModel).forEach(itemId => {
+const item = window.MenuPricingDatabaseModel[itemId];
+if (item.category !== categoryName) return;
+matchingItemsFound = true;
+
+const basketQty = window.ActiveCustomerBasketModel[itemId] ? window.ActiveCustomerBasketModel[itemId].qty : 0;
+
+const itemCard = document.createElement("div");
+itemCard.className = "bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex gap-3 items-center hover:shadow-md transition-all";
+itemCard.innerHTML = &lt;div class="w-16 h-16 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-3xl shrink-0"&gt;${item.icon}</div>
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-black text-slate-900 truncate">${item.name}&lt;/h4&gt; &lt;p class="text-[10px] text-slate-400 font-medium leading-tight mt-0.5"&gt;${item.desc}</p>
+<p class="text-xs font-black text-cyan-600 mt-1">₹${item.price}&lt;/p&gt; &lt;/div&gt; &lt;div class="shrink-0"&gt; &lt;div id="item-control-container-${item.id}" class="flex items-center gap-2">
+${basketQty &gt; 0 ?
+<button onclick="mutateBasketQuantityItem('{basketQty}</span>
+<button onclick="mutateBasketQuantityItem('{item.id}', 1)" class="bg-cyan-50 text-cyan-700 font-black text-xs px-3 py-1.5 rounded-xl hover:bg-cyan-100 active:scale-95 transition-all flex items-center gap-1">Add <span>+</span></button>
+} &lt;/div&gt; &lt;/div&gt;;
+feedContainer.appendChild(itemCard);
+});
+
+if(!matchingItemsFound) {
+feedContainer.innerHTML = <p class="text-xs font-medium text-slate-400 text-center py-8"&gt;Is category me koi item nahi mila.&lt;/p>;
+}
+
+showSubView("items");
+};
+
+window.mutateBasketQuantityItem = function(id, direction) {
+const targetModel = window.MenuPricingDatabaseModel[id];
+if (!targetModel) return;
+
+if (!window.ActiveCustomerBasketModel[id]) {
+window.ActiveCustomerBasketModel[id] = { id: id, name: targetModel.name, price: targetModel.price, icon: targetModel.icon, qty: 0 };
+}
+
+window.ActiveCustomerBasketModel[id].qty += direction;
+
+if (window.ActiveCustomerBasketModel[id].qty <= 0) {
+delete window.ActiveCustomerBasketModel[id];
+}
+
+updateGlobalBasketBadgeIndicatorsCount();
+
+const itemControlNode = document.getElementById(item-control-container-${id}); if (itemControlNode) { const currentQty = window.ActiveCustomerBasketModel[id] ? window.ActiveCustomerBasketModel[id].qty : 0; if (currentQty &gt; 0) { itemControlNode.innerHTML =
+<button onclick="mutateBasketQuantityItem('${id}', -1)" class="w-7 h-7 bg-slate-100 text-slate-800 font-bold text-sm rounded-lg flex items-center justify-center active:scale-90 transition-all"&gt;-&lt;/button&gt; &lt;span class="text-xs font-black text-slate-800 w-4 text-center"&gt;${currentQty}</span>
+<button onclick="mutateBasketQuantityItem('${id}', 1)" class="w-7 h-7 bg-cyan-600 text-white font-bold text-sm rounded-lg flex items-center justify-center active:scale-90 transition-all"&gt;+&lt;/button&gt;;
+} else {
+itemControlNode.innerHTML = &lt;button onclick="mutateBasketQuantityItem('${id}', 1)" class="bg-cyan-50 text-cyan-700 font-black text-xs px-3 py-1.5 rounded-xl hover:bg-cyan-100 active:scale-95 transition-all flex items-center gap-1">Add <span>+</span></button>
+`;
+}
+}
+
+const modalContainer = document.getElementById("cart-drawer-modal");
+if (modalContainer && modalContainer.style.display === "flex") {
+renderInteractiveCartDrawerDomTree();
+}
+};
+
+function updateGlobalBasketBadgeIndicatorsCount() {
+const badge = document.getElementById("cart-count-badge");
+const btn = document.getElementById("footer-nav-btn-cart");
+if (!badge || !btn) return;
+
+let itemsSum = 0;
+Object.keys(window.ActiveCustomerBasketModel).forEach(k => { itemsSum += window.ActiveCustomerBasketModel[k].qty; });
+
+if (itemsSum > 0) {
+badge.innerText = itemsSum;
+badge.classList.remove("scale-0");
+badge.classList.add("scale-100");
+btn.classList.remove("text-slate-400");
+btn.classList.add("text-cyan-600");
+} else {
+badge.classList.remove("scale-100");
+badge.classList.add("scale-0");
+btn.classList.remove("text-cyan-600");
+btn.classList.add("text-slate-400");
+}
+}
+
+function renderInteractiveCartDrawerDomTree() {
+const outputBox = document.getElementById("cart-basket-items-hook");
+const indicatorTable = document.getElementById("cart-drawer-table-indicator");
+if (!outputBox || !indicatorTable) return;
+
+indicatorTable.innerText = window.currentTableNumber ? Dine-In Table:${window.currentTableNumber}` : "Dine-In Checkout System";
+outputBox.innerHTML = "";
+
+const keys = Object.keys(window.ActiveCustomerBasketModel);
+
+if (keys.length === 0) {
+outputBox.innerHTML = &lt;div class="text-center py-12 space-y-2"&gt; &lt;span class="text-4xl block opacity-40"&gt;🛒&lt;/span&gt; &lt;p class="text-xs font-bold text-slate-400 uppercase tracking-wide"&gt;Basket Is Completely Empty&lt;/p&gt; &lt;/div&gt;;
+document.getElementById("cart-subtotal-price-display").innerText = "₹0.00";
+document.getElementById("cart-tax-price-display").innerText = "₹0.00";
+document.getElementById("cart-total-price-display").innerText = "₹0.00";
+return;
+}
+
+let runningSumSubtotal = 0;
+
+keys.forEach(k => {
+const item = window.ActiveCustomerBasketModel[k];
+const lineItemCostTotal = item.price * item.qty;
+runningSumSubtotal += lineItemCostTotal;
+
+const cartRowNode = document.createElement("div");
+cartRowNode.className = "bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2";
+cartRowNode.innerHTML = &lt;div class="flex items-center gap-2.5 min-w-0"&gt; &lt;span class="text-2xl shrink-0"&gt;${item.icon}</span>
+<div class="min-w-0">
+<h4 class="text-xs font-black text-slate-900 truncate">${item.name}&lt;/h4&gt; &lt;p class="text-[10px] text-slate-400 font-bold"&gt;₹${item.price} each</p>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<div class="flex items-center gap-2 bg-slate-50 p-1 rounded-lg border border-slate-100">
+<button onclick="mutateBasketQuantityItem('${item.id}', -1)" class="w-5 h-5 bg-white text-slate-800 font-bold text-xs rounded shadow-xs flex items-center justify-center active:scale-90"&gt;-&lt;/button&gt; &lt;span class="text-[11px] font-black text-slate-800 w-4 text-center"&gt;${item.qty}</span>
+<button onclick="mutateBasketQuantityItem('${item.id}', 1)" class="w-5 h-5 bg-white text-slate-800 font-bold text-xs rounded shadow-xs flex items-center justify-center active:scale-90"&gt;+&lt;/button&gt; &lt;/div&gt; &lt;span class="text-xs font-black text-slate-900 w-14 text-right"&gt;₹${lineItemCostTotal}</span>
+</div>
+`;
+outputBox.appendChild(cartRowNode);
+});
+
+const computedGstTaxAmount = Math.round(runningSumSubtotal * 0.05);
+const finalGrossCheckoutCostTotal = runningSumSubtotal + computedGstTaxAmount;
+
+document.getElementById("cart-subtotal-price-display").innerText = "₹" + runningSumSubtotal;
+document.getElementById("cart-tax-price-display").innerText = "₹" + computedGstTaxAmount;
+document.getElementById("cart-total-price-display").innerText = "₹" + finalGrossCheckoutCostTotal;
+}
+
+window.executeDispatchCustomerDineInOrder = async function() {
+const inputNameEl = document.getElementById("checkout-customer-name");
+const inputTableEl = document.getElementById("checkout-table-number");
+
+if (!inputNameEl || !inputTableEl) return;
+
+const customerNameString = inputNameEl.value.trim();
+const customerTableString = inputTableEl.value.trim();
+
+if (!customerNameString) {
+window.showToast("Please provide your name for order reference!", "error");
+return;
+}
+if (!customerTableString) {
+window.showToast("Please supply table allocation number identification!", "error");
+return;
+}
+
+const itemsKeyArray = Object.keys(window.ActiveCustomerBasketModel);
+if (itemsKeyArray.length === 0) {
+window.showToast("Your current basket collection is empty!", "error");
+return;
+}
+
+const orderLineItemsArr = [];
+let calculatedSubtotalAmount = 0;
+
+itemsKeyArray.forEach(k => {
+const item = window.ActiveCustomerBasketModel[k];
+orderLineItemsArr.push({ id: item.id, name: item.name, price: item.price, icon: item.icon, qty: item.qty });
+calculatedSubtotalAmount += (item.price * item.qty);
+});
+
+const taxComputedValue = Math.round(calculatedSubtotalAmount * 0.05);
+const finalCalculatedGrossCostTotal = calculatedSubtotalAmount + taxComputedValue;
+
+const uniquelyGeneratedTimestampId = "NCE-" + Date.now();
+
+const orderDocumentPayloadSchema = {
+orderId: uniquelyGeneratedTimestampId,
+customerName: customerNameString,
+tableNumber: customerTableString,
+items: orderLineItemsArr,
+subtotal: calculatedSubtotalAmount,
+tax: taxComputedValue,
+totalPrice: finalCalculatedGrossCostTotal,
+status: "Received",
+createdTimestamp: Date.now()
+};
+
+try {
+await setDoc(doc(db, "orders", uniquelyGeneratedTimestampId), orderDocumentPayloadSchema);
+window.ActiveCustomerBasketModel = {};
+updateGlobalBasketBadgeIndicatorsCount();
+inputNameEl.value = "";
+window.closeModal("cart-drawer-modal");
+
+window.safeSetLocalStorage("nce_last_submitted_order_id_pointer", uniquelyGeneratedTimestampId);
+window.showToast("Order dispatched successfully to kitchen! 🎉");
+
+window.initiateCustomerRealtimeTrackingLifecycleStream(uniquelyGeneratedTimestampId);
+} catch (err) {
+console.error(err);
+window.showToast("Database synchronization transaction drop failure!", "error");
+}
+};
+
+window.initiateCustomerRealtimeTrackingLifecycleStream = function(passedOrderIdPointer = "") {
+let lookupOrderId = passedOrderIdPointer;
+if (!lookupOrderId) {
+lookupOrderId = window.safeGetLocalStorage("nce_last_submitted_order_id_pointer");
+}
+
+const trackingRenderContainerHook = document.getElementById("live-tracking-panel-hook");
+if (!trackingRenderContainerHook) return;
+
+if (window.activeTrackingUnsubscribe) {
+window.activeTrackingUnsubscribe();
+window.activeTrackingUnsubscribe = null;
+}
+
+if (!lookupOrderId) {
+trackingRenderContainerHook.innerHTML = &lt;div class="text-center py-16 bg-white rounded-2xl border border-slate-100 p-4 space-y-2 shadow-xs"&gt; &lt;span class="text-4xl block opacity-30"&gt;📡&lt;/span&gt; &lt;p class="text-xs font-black text-slate-400 uppercase tracking-wide"&gt;No Active Submissions Tracked&lt;/p&gt; &lt;/div&gt;;
+showSubView("tracking");
+return;
+}
+
+window.activeTrackingUnsubscribe = onSnapshot(doc(db, "orders", lookupOrderId), (docSnap) => {
+if (!docSnap.exists()) {
+trackingRenderContainerHook.innerHTML = <p class="text-center py-8 text-xs font-medium text-slate-400"&gt;Order clear ya remove ho chuka hai.&lt;/p>;
+return;
+}
+
+const data = docSnap.data();
+
+let stageIndexPercent = "25%";
+let stateThemeHexClass = "bg-cyan-600";
+let descriptiveStateTextLabel = "Your order packet was registered in queue lines and is awaiting line acknowledgment.";
+
+if (data.status === "Kitchen") {
+stageIndexPercent = "50%";
+stateThemeHexClass = "bg-amber-500";
+descriptiveStateTextLabel = "Our premium chef lines are currently crafting and preparing your selections.";
+} else if (data.status === "Ready") {
+stageIndexPercent = "75%";
+stateThemeHexClass = "bg-emerald-500 animate-pulse";
+descriptiveStateTextLabel = "Preparation sequence finished! Terminal service runners are moving packages to your table vectors.";
+} else if (data.status === "Served") {
+stageIndexPercent = "100%";
+stateThemeHexClass = "bg-slate-800";
+descriptiveStateTextLabel = "Handover complete! Enjoy your premium meal selections.";
+}
+
+trackingRenderContainerHook.innerHTML = &lt;div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-4"&gt; &lt;div class="flex justify-between items-start"&gt; &lt;div&gt; &lt;span class="text-[9px] font-black${stateThemeHexClass} text-white px-2 py-0.5 rounded-full uppercase tracking-wider">{data.orderId}</h4>
+<p class="text-[10px] text-slate-400 font-bold">Table Terminal Unit: {data.customerName}</p>
+</div>
+<div class="text-right">
+<p class="text-[10px] text-slate-400 font-bold uppercase tracking-wide">Total Billing</p>
+<p class="text-sm font-black text-cyan-600">₹$`{data.totalPrice}</p>
+</div>
+</div>
+
+<div class="space-y-1.5">
+<div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden flex">
+<div class="${stateThemeHexClass} h-full transition-all duration-500" style="width: ${stageIndexPercent};"></div>
+</div>
+<div class="flex justify-between text-[8px] font-black uppercase tracking-wider text-slate-400">
+<span class="${data.status === "Received" ? "text-cyan-600 font-black" : ""}"&gt;Received&lt;/span&gt; &lt;span class="${data.status === "Kitchen" ? "text-amber-500 font-black" : ""}">In Kitchen</span>
+<span class="${data.status === "Ready" ? "text-emerald-500 font-black" : ""}"&gt;Ready&lt;/span&gt; &lt;span class="${data.status === "Served" ? "text-slate-800 font-black" : ""}">Served</span>
+</div>
+</div>
+<p class="text-[11px] font-medium text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 leading-normal">${descriptiveStateTextLabel}&lt;/p&gt; &lt;/div&gt;;
+});
+
+showSubView("tracking");
+};
+
+window.goBackToMenuFromTracking = function() {
+if (window.activeTrackingUnsubscribe) {
+window.activeTrackingUnsubscribe();
+window.activeTrackingUnsubscribe = null;
+}
+showSubView("cats");
+};
+
+// =========================================================================
+// DYNAMIC ADMIN SYSTEM DASHBOARD MODULES
+// =========================================================================
+window.executeTerminalAdminAuthentication = function() {
+const inputPhoneNode = document.getElementById("admin-auth-phone");
+const inputPasskeyNode = document.getElementById("admin-auth-passkey");
+
+if (inputPhoneNode && inputPasskeyNode && inputPhoneNode.value.trim() === "8871931468" && inputPasskeyNode.value.trim() === "0411") {
+window.closeModal("admin-gate-modal");
+inputPhoneNode.value = "";
+inputPasskeyNode.value = "";
+window.showToast("Root access verified. Terminals loading... 🔓", "admin");
+initializeGlobalSystemAdminDashboardEnvironment();
+} else {
+window.showToast("Authentication sequence check failure!", "error");
+}
+};
+
+function initializeGlobalSystemAdminDashboardEnvironment() {
+showSubView("admin");
+switchAdminTab("orders");
+
+const targetOrdersLiveQueueContainerHook = document.getElementById("admin-orders-live-hook");
+if (!targetOrdersLiveQueueContainerHook) return;
+
+if (window.adminLiveOrdersUnsubscribe) window.adminLiveOrdersUnsubscribe();
+
+const FirestoreQueryCollectionReferenceQuery = query(collection(db, "orders"), orderBy("createdTimestamp", "desc"));
+
+window.adminLiveOrdersUnsubscribe = onSnapshot(FirestoreQueryCollectionReferenceQuery, (querySnapshot) => {
+targetOrdersLiveQueueContainerHook.innerHTML = "";
+let counterActiveTotalQueueSize = 0;
+
+querySnapshot.forEach((documentSnapshot) => {
+const data = documentSnapshot.data();
+if (data.status === "Served") return;
+counterActiveTotalQueueSize++;
+
+const adminOrderTicketCardNode = document.createElement("div");
+adminOrderTicketCardNode.className = "bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm space-y-3 relative overflow-hidden";
+adminOrderTicketCardNode.innerHTML = &lt;div class="flex justify-between items-start"&gt; &lt;div&gt; &lt;h4 class="text-xs font-black text-slate-900"&gt;${data.orderId}</h4>
+<p class="text-[10px] text-slate-500 font-bold uppercase mt-0.5 tracking-wider text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md inline-block">Table: ${data.tableNumber}&lt;/p&gt; &lt;/div&gt; &lt;span class="text-[9px] font-black bg-purple-600 text-white px-2 py-0.5 rounded-full uppercase tracking-wider"&gt;${data.status}</span>
+</div>
+<div class="border-t border-b border-slate-100 py-2 space-y-1">
+${data.items.map(i =&gt;<div class="text-[11px] font-medium text-slate-700">{i.name} <span class="text-purple-600 font-black">xlatex
+{i.qty}&lt;/span&gt;&lt;/div>`).join('')} &lt;/div&gt; &lt;div class="grid grid-cols-3 gap-1.5 pt-0.5"&gt; &lt;button onclick="mutateAdminKitchenOrderStatusState('
+
+{data.orderId}', 'Kitchen')" class="bg-amber-50 text-amber-700 font-black text-[10px] py-2 rounded-xl">Kitchen</button>
+<button onclick="mutateAdminKitchenOrderStatusState('{data.orderId}', 'Served')" class="bg-slate-900 text-white font-black text-[10px] py-2 rounded-xl">Serve ✓</button>
+</div>
+`;
+targetOrdersLiveQueueContainerHook.appendChild(adminOrderTicketCardNode);
+});
+
+const countBadgeNode = document.getElementById("admin-queue-count-badge");
+if (countBadgeNode) countBadgeNode.innerText = ${counterActiveTotalQueueSize} Active Orders`;
+});
+
+renderAdminPricingEngineControlsMatrix();
+}
+
+window.mutateAdminKitchenOrderStatusState = async function(orderIdPointer, nextTargetStateString) {
+try {
+await updateDoc(doc(db, "orders", orderIdPointer), { status: nextTargetStateString });
+window.showToast("Status updated live! ⚡", "admin");
+} catch(e) { window.showToast("Database update failure!", "error"); }
+};
+
+window.terminateAdminContextSession = function() {
+if (window.adminLiveOrdersUnsubscribe) window.adminLiveOrdersUnsubscribe();
+showSubView("cats");
+};
+
+window.switchAdminTab = function(tabKeyName) {
+["orders", "pricing", "tables"].forEach(sv => {
+const el = document.getElementById("admin-subview-" + sv);
+const btn = document.getElementById("admin-tab-btn-" + sv);
+if (el) el.classList.add("hidden");
+if (btn) btn.className = "flex-1 py-2 rounded-lg text-center transition-all";
+});
+
+const activeSubViewEl = document.getElementById("admin-subview-" + tabKeyName);
+const activeTabBtnEl = document.getElementById("admin-tab-btn-" + tabKeyName);
+
+if (activeSubViewEl) activeSubViewEl.classList.remove("hidden");
+if (activeTabBtnEl) {
+activeTabBtnEl.className = "flex-1 py-2 rounded-lg text-center transition-all bg-white text-purple-700 shadow-sm font-black";
+}
+};
+
+// DYNAMIC RENDERING FOR ADMIN CONTROL CARD PANEL MATRIX
+function renderAdminPricingEngineControlsMatrix() {
+const wrapperNode = document.getElementById("admin-pricing-editor-hook");
+if (!wrapperNode) return;
+wrapperNode.innerHTML = "";
+
+Object.keys(window.MenuPricingDatabaseModel).forEach(id => {
+const item = window.MenuPricingDatabaseModel[id];
+const lineEditorRowNode = document.createElement("div");
+lineEditorRowNode.className = "bg-white p-3 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between gap-2";
+lineEditorRowNode.innerHTML = &lt;div class="flex items-center gap-2 min-w-0"&gt; &lt;span class="text-xl shrink-0"&gt;${item.icon}</span>
+<div class="min-w-0">
+<h4 class="text-xs font-black text-slate-900 truncate">{item.category}</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<input id="admin-pricing-input-{item.price}" class="w-14 text-center border border-slate-200 py-1 rounded-xl text-xs font-black text-slate-800 focus:outline-none">
+<button onclick="executeCommitAdminPricingAdjustment('{item.id}')" class="bg-rose-50 text-rose-600 font-bold text-[10px] px-2 py-1.5 rounded-xl hover:bg-rose-100">🗑️</button>
+</div>
+`;
+wrapperNode.appendChild(lineEditorRowNode);
+});
+}
+
+// FIREBASE ACTION: ADD NEW MENU ITEM
+window.executeAdminAddNewItem = async function() {
+const nameNode = document.getElementById("admin-add-name");
+const priceNode = document.getElementById("admin-add-price");
+const catNode = document.getElementById("admin-add-category");
+const iconNode = document.getElementById("admin-add-icon");
+const descNode = document.getElementById("admin-add-desc");
+
+if(!nameNode || !priceNode || !catNode || !iconNode || !descNode) return;
+
+const name = nameNode.value.trim();
+const price = parseInt(priceNode.value);
+const cat = catNode.value;
+const icon = iconNode.value.trim() || "🥟";
+const desc = descNode.value.trim() || "Delicious selection.";
+
+if (!name || isNaN(price) || price <= 0) {
+window.showToast("Naam aur Sahi Price likhna zaroori hai!", "error");
+return;
+}
+
+const generatedId = "ITEM-" + Date.now();
+const itemPayload = { id: generatedId, name: name, price: price, category: cat, icon: icon, desc: desc };
+
+try {
+await setDoc(doc(db, "menu_items", generatedId), itemPayload);
+window.showToast("Naya Item Live published ho gaya! 🚀", "admin");
+
+// Clear Form
+nameNode.value = "";
+priceNode.value = "";
+iconNode.value = "";
+descNode.value = "";
+renderAdminPricingEngineControlsMatrix();
+} catch(e) { window.showToast("Failed to add item to Database", "error"); }
+};
+
+// FIREBASE ACTION: EDIT EXISTING ITEM PRICE
+window.executeCommitAdminPricingAdjustment = async function(itemIdPointer) {
+const inputNode = document.getElementById(admin-pricing-input-${itemIdPointer}`);
+if (!inputNode) return;
+const parsedPrice = parseInt(inputNode.value);
+
+if (isNaN(parsedPrice) || parsedPrice <= 0) {
+window.showToast("Sahi price enter kijiye!", "error");
+return;
+}
+
+try {
+await updateDoc(doc(db, "menu_items", itemIdPointer), { price: parsedPrice });
+window.showToast("Price update ho gayi database me! 📈", "admin");
+} catch(e) { window.showToast("Database sync error", "error"); }
+};
+
+// FIREBASE ACTION: DELETE MENU ITEM
+window.executeAdminDeleteMenuItem = async function(itemIdPointer) {
+if(!confirm("Kya aap sach me ye item delete karna chahte hain?")) return;
+try {
+await deleteDoc(doc(db, "menu_items", itemIdPointer));
+window.showToast("Item live menu se remove ho gaya.", "admin");
+renderAdminPricingEngineControlsMatrix();
+} catch(e) { window.showToast("Delete execution dropped", "error"); }
+};
+
+window.executeGenerateDynamicTableQr = function() {
+const inputTableNumNode = document.getElementById("admin-qr-table-input");
+const inputHostUrlNode = document.getElementById("admin-qr-host-input");
+
+if (!inputTableNumNode || !inputHostUrlNode) return;
+const tableNumString = inputTableNumNode.value.trim();
+let targetHostBaseUrlString = inputHostUrlNode.value.trim();
+
+if (!tableNumString) {
+window.showToast("Table number batana zaroori hai!", "error");
+return;
+}
+if (!targetHostBaseUrlString) {
+targetHostBaseUrlString = window.location.origin + window.location.pathname;
+}
+
+const glueJoinCharacter = targetHostBaseUrlString.includes("?") ? "&" : "?";
+const finalUrlToEncode = ``${targetHostBaseUrlString}{tableNumString}`;
+
+const resultDisplayBoxWrapperEl = document.getElementById("admin-qr-result-box");
+const qrRenderCanvasHookEl = document.getElementById("admin-qr-render-canvas-hook");
+
+if (resultDisplayBoxWrapperEl && qrRenderCanvasHookEl) {
+qrRenderCanvasHookEl.innerHTML = "";
+resultDisplayBoxWrapperEl.classList.remove("hidden");
+try {
+new QRCode(qrRenderCanvasHookEl, {
+text: finalUrlToEncode,
+width: 160,
+height: 160,
+colorDark: "#7c3aed",
+colorLight: "#ffffff",
+correctLevel: QRCode.CorrectLevel.H
+});
+document.getElementById("qr-label-display").innerText = "Table Terminal: " + tableNumString;
+window.showToast("QR Matrix successfully built!", "admin");
+} catch(e) { window.showToast("QR draw failed", "error"); }
+}
+};
+
+function checkIncomingUrlTableParameters() {
+const urlParams = new URLSearchParams(window.location.search);
+let table = urlParams.get('table');
+if (table) window.safeSetLocalStorage('nce_table_num', table);
+else table = window.safeGetLocalStorage('nce_table_num');
+
+if (table) {
+window.currentTableNumber = table;
+const titleEl = document.getElementById("app-header-title");
+if (titleEl) titleEl.innerText = "No Cap Table: " + table;
+window.showToast("Welcome to Table: " + table, "success");
+}
+}
+checkIncomingUrlTableParameters();
+
+// =========================================================================
+// INTEGRATED AI ASSISTANT CONTROLLER ENGINE
+// =========================================================================
+let aiGameState = { active: false, currentAnswer: "" };
+
+window.toggleAIChat = function() {
+const windowEl = document.getElementById('ai-chat-window');
+if (windowEl) {
+windowEl.classList.toggle('hidden');
+document.getElementById('ai-bubble').classList.remove('animate-bounce');
+}
+};
+
+window.sendQuickAction = function(type) {
+let text = "";
+if (type === 'recommend') text = "Recommend me something good!";
+if (type === 'game') text = "Let's play food trivia!";
+if (type === 'joke') text = "Tell me a food joke!";
+
+const inputEl = document.getElementById('ai-input');
+if (inputEl) {
+inputEl.value = text;
+window.handleUserMessage();
+}
+};
+
+window.handleUserMessage = function() {
+const inputEl = document.getElementById('ai-input');
+if (!inputEl) return;
+const text = inputEl.value.trim();
+if (!text) return;
+
+appendMessage(text, true);
+inputEl.value = "";
+
+setTimeout(() => {
+const reply = generateAIResponse(text.toLowerCase());
+appendMessage(reply, false);
+}, 500);
+};
+
+function appendMessage(msg, isUser) {
+const container = document.getElementById('ai-messages');
+if (!container) return;
+const msgDiv = document.createElement('div');
+if (isUser) {
+msgDiv.className = "bg-cyan-600 text-white p-2 rounded-lg max-w-[85%] ml-auto rounded-tr-none text-right font-medium shadow-sm";
+} else {
+msgDiv.className = "bg-white border border-slate-200 text-slate-800 p-2 rounded-lg max-w-[85%] mr-auto rounded-tl-none shadow-sm";
+}
+msgDiv.innerHTML = msg;
+container.appendChild(msgDiv);
+container.scrollTop = container.scrollHeight;
+}
+
+function generateAIResponse(input) {
+if (aiGameState.active) {
+if (input.includes(aiGameState.currentAnswer)) {
+aiGameState.active = false;
+return "🎉 Correct! Foodie level maxed out! Hit 'Play Trivia' to run another one.";
+} else if (input.includes('stop') || input.includes('quit') || input.includes('exit')) {
+aiGameState.active = false;
+return "Game closed! Kuch khana recommend karun?";
+} else {
+return ❌ Close but no cigar! Type **'stop'** to exit. (Hint: Starts with **'${aiGameState.currentAnswer[0].toUpperCase()}'**)`;
+}
+}
+
+if (input.includes('game') || input.includes('trivia') || input.includes('play')) {
+const triviaPack = [
+{ q: "What fast food item was originally named 'Pete's Super Submarines'?", a: "subway" },
+{ q: "Which fruit is known as the 'King of Fruits' and has a strong smell?", a: "durian" },
+{ q: "What is the primary green ingredient used to make classic guacamole?", a: "avocado" }
+ ];
+const randomTrivia = triviaPack[Math.floor(Math.random() * triviaPack.length)];
+aiGameState.active = true;
+aiGameState.currentAnswer = randomTrivia.a;
+return 🎮 **Food Trivia!**&lt;br&gt;&lt;br&gt;${randomTrivia.q}`;
+}
+
+if (input.includes('recommend') || input.includes('suggest') || input.includes('hungry') || input.includes('food')) {
+// Pick real item names currently synchronized inside our memory matrix if available
+const keys = Object.keys(window.MenuPricingDatabaseModel);
+if(keys.length > 0) {
+const randomItem = window.MenuPricingDatabaseModel[keys[Math.floor(Math.random() * keys.length)]];
+return No Cap, aapko hamara **${randomItem.icon} ${randomItem.name}** try karna chahiye, worth it hai! 🌟 Just ₹${randomItem.price}!;
+}
+return "Hamare premium special Gravy Momos ya chilled Mint Virgin Mojito order kijiye! 🔥🍹";
+}
+
+if (input.includes('joke') || input.includes('funny')) {
+const jokes = [
+"Why did the tomato blush? Because it saw the salad dressing! 🍅",
+"What do you call a fake noodle? An Impasta! 🍝"
+ ];
+return jokes[Math.floor(Math.random() * jokes.length)];
+}
+
+return "Yo! Main food recommendations de sakta hun, jokes suna sakta hun ya fun trivia khila sakta hun. Batao kya karein?";
+}
+</script>
+</body>
+</html>
